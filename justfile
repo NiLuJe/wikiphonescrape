@@ -210,23 +210,17 @@ publish:
 [group('project')]
 extract LANG:
 	@echo "Quietly running the parser for {{ LANG }} with wikitextparser and heuristic filtering"
-	uv run --env-file quiet.env --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --parser wtp --logging --debug
+	uv run --env-file quiet.env --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --logging --debug
 
 # Run the parser w/ debug logging in all the possible setting combinations for a given language
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('project')]
 run LANG:
-	@echo "Running the parser for {{ LANG }} with mwparserfromhell and heuristic filtering"
-	uv run --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --parser mwph --logging --debug
-
-	@echo "Running the parser for {{ LANG }} with mwparserfromhell and NO heuristic filtering"
-	uv run --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --parser mwph --logging --debug --no-heuristics
-
 	@echo "Running the parser for {{ LANG }} with wikitextparser and heuristic filtering"
-	uv run --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --parser wtp --logging --debug
+	uv run --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --logging --debug
 
 	@echo "Running the parser for {{ LANG }} with wikitextparser and NO heuristic filtering"
-	uv run --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --parser wtp --logging --debug --no-heuristics
+	uv run --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --logging --debug --no-heuristics
 
 # Create data directory tree
 [cache(outputs=prepend("data/", ["external", "raw", "interim", "processed"]))]

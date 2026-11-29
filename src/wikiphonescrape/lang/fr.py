@@ -1,9 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 from enum import StrEnum, auto
 
-from mwparserfromhell.nodes import Template as MWPHTemplate
-from mwparserfromhell.nodes.extras import Parameter as MWPHParameter
-from mwparserfromhell.wikicode import Wikicode as MWPHSection
 from orderedsets import OrderedSet
 from wikitextparser import Argument as WTPArgument
 from wikitextparser import Section as WTPSection
@@ -11,7 +8,7 @@ from wikitextparser import Template as WTPTemplate
 
 from ..config import EXTERNAL_DATA_DIR
 from ..types import LLAudioRecording
-from ..utils import mwph_value, sanitize_ipa, wtp_safe_value, wtp_value
+from ..utils import sanitize_ipa, wtp_safe_value, wtp_value
 
 # FR: https://fr.wiktionary.org/wiki/Annexe:Prononciation/fran%C3%A7ais
 LANG = __name__.split(".")[-1]
@@ -69,38 +66,6 @@ wikitext_preprocess = None
 
 
 # Small helper to translate fluencies
-def mwph_fluency(param: MWPHParameter) -> str:
-	# i.e., convert to localized enum, then return the enum's member name instead of the localized version
-	return SpeakerFluency(mwph_value(param)).name.lower()
-
-
-def mwph_parse_audio_template(template: MWPHTemplate) -> LLAudioRecording:
-	ipa = (
-		sanitize_ipa(mwph_value(template.get(AUDIO_IPA_PARAM)))
-		if template.has(AUDIO_IPA_PARAM, ignore_empty=True)
-		else sanitize_ipa(mwph_value(template.get("2")))
-		if template.has("2", ignore_empty=True)
-		else None
-	)
-	ipa = ipa or None
-
-	return LLAudioRecording(
-		loc=mwph_value(template.get("1")) if template.has("1") else None,
-		ipa=ipa,
-		level=mwph_fluency(template.get(AUDIO_LEVEL_PARAM))
-		if template.has(AUDIO_LEVEL_PARAM)
-		else mwph_fluency(template.get("4"))
-		if template.has("4")
-		else "native",
-		utterance=mwph_value(template.get(AUDIO_UTTERANCE_PARAM)) if template.has(AUDIO_UTTERANCE_PARAM) else None,
-		file=mwph_value(template.get(AUDIO_FILE_PARAM)),
-	)
-
-
-def mwph_parse_audio_section(section: MWPHSection) -> OrderedSet[LLAudioRecording]:
-	raise RuntimeError("This language doesn't parse audio by section")
-
-
 def wtp_fluency(arg: WTPArgument) -> str:
 	# i.e., convert to localized enum, then return the enum's member name instead of the localized version
 	return SpeakerFluency(wtp_value(arg)).name.lower()

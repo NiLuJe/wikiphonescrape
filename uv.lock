@@ -986,104 +986,6 @@ wheels = [
 ]
 
 [[package]]
-name = "mwparserfromhell"
-version = "0.7.2"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/eb/e1/4e4b53fd838b82061243222d6123ddaf6176278b1ad7058382a1312cb7ae/mwparserfromhell-0.7.2.tar.gz", hash = "sha256:f4193072e9ea93b9e88f772f60a02125c0602d32890d0bbdcb275ed58c8b3763", size = 196317, upload-time = "2025-07-01T05:27:09.697Z" }
-
-[[package]]
-name = "wikiphonescrape"
-source = { editable = "." }
-dependencies = [
-    { name = "librosa" },
-    { name = "loguru" },
-    { name = "more-itertools" },
-    { name = "mwparserfromhell" },
-    { name = "mwxml" },
-    { name = "orderedsets" },
-    { name = "orjson" },
-    { name = "panphon" },
-    { name = "polars" },
-    { name = "psutil" },
-    { name = "python-dotenv" },
-    { name = "python-iso639" },
-    { name = "regex" },
-    { name = "rich" },
-    { name = "sparqlwrapper" },
-    { name = "tqdm" },
-    { name = "typer" },
-    { name = "wcwidth" },
-    { name = "wikiget" },
-    { name = "wikitextparser" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "awscli" },
-    { name = "coverage" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-docs = [
-    { name = "mkdocstrings-python" },
-    { name = "zensical" },
-]
-lint = [
-    { name = "ruff" },
-]
-test = [
-    { name = "coverage" },
-    { name = "pytest" },
-]
-typecheck = [
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "librosa", specifier = ">=1.0.1" },
-    { name = "loguru", specifier = ">=0.8.0" },
-    { name = "more-itertools", specifier = ">=11.1.0" },
-    { name = "mwparserfromhell", specifier = ">=0.7.2" },
-    { name = "mwxml", specifier = ">=0.3.8" },
-    { name = "orderedsets", specifier = ">=2026.1" },
-    { name = "orjson", specifier = ">=3.12.0" },
-    { name = "panphon", git = "https://github.com/dmort27/panphon.git" },
-    { name = "polars", specifier = ">=1.44.1" },
-    { name = "psutil", specifier = ">=7.2.2" },
-    { name = "python-dotenv", specifier = ">=1.2.3" },
-    { name = "python-iso639", specifier = ">=2026.7.23" },
-    { name = "regex", specifier = ">=2026.9.3" },
-    { name = "rich" },
-    { name = "sparqlwrapper", specifier = ">=2.0.0" },
-    { name = "tqdm", specifier = ">=4.70.0" },
-    { name = "typer" },
-    { name = "wcwidth", specifier = ">=0.8.3" },
-    { name = "wikiget", git = "https://github.com/NiLuJe/wikiget.git" },
-    { name = "wikitextparser", specifier = ">=1.0.3" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "awscli", specifier = ">=1.46.1" },
-    { name = "coverage" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-docs = [
-    { name = "mkdocstrings-python" },
-    { name = "zensical" },
-]
-lint = [{ name = "ruff" }]
-test = [
-    { name = "coverage" },
-    { name = "pytest" },
-]
-typecheck = [{ name = "ty" }]
-
-[[package]]
 name = "mwtypes"
 version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2397,6 +2299,96 @@ dependencies = [
     { name = "niquests", extra = ["speedups"] },
     { name = "rich" },
 ]
+
+[[package]]
+name = "wikiphonescrape"
+source = { editable = "." }
+dependencies = [
+    { name = "librosa" },
+    { name = "loguru" },
+    { name = "more-itertools" },
+    { name = "mwxml" },
+    { name = "orderedsets" },
+    { name = "orjson" },
+    { name = "panphon" },
+    { name = "polars" },
+    { name = "psutil" },
+    { name = "python-dotenv" },
+    { name = "python-iso639" },
+    { name = "regex" },
+    { name = "rich" },
+    { name = "sparqlwrapper" },
+    { name = "tqdm" },
+    { name = "typer" },
+    { name = "wcwidth" },
+    { name = "wikiget" },
+    { name = "wikitextparser" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "awscli" },
+    { name = "coverage" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+docs = [
+    { name = "mkdocstrings-python" },
+    { name = "zensical" },
+]
+lint = [
+    { name = "ruff" },
+]
+test = [
+    { name = "coverage" },
+    { name = "pytest" },
+]
+typecheck = [
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "librosa", specifier = ">=1.0.1" },
+    { name = "loguru", specifier = ">=0.8.0" },
+    { name = "more-itertools", specifier = ">=11.1.0" },
+    { name = "mwxml", specifier = ">=0.3.8" },
+    { name = "orderedsets", specifier = ">=2026.1" },
+    { name = "orjson", specifier = ">=3.12.0" },
+    { name = "panphon", git = "https://github.com/dmort27/panphon.git" },
+    { name = "polars", specifier = ">=1.44.1" },
+    { name = "psutil", specifier = ">=7.2.2" },
+    { name = "python-dotenv", specifier = ">=1.2.3" },
+    { name = "python-iso639", specifier = ">=2026.7.23" },
+    { name = "regex", specifier = ">=2026.9.3" },
+    { name = "rich" },
+    { name = "sparqlwrapper", specifier = ">=2.0.0" },
+    { name = "tqdm", specifier = ">=4.70.0" },
+    { name = "typer" },
+    { name = "wcwidth", specifier = ">=0.8.3" },
+    { name = "wikiget", git = "https://github.com/NiLuJe/wikiget.git" },
+    { name = "wikitextparser", specifier = ">=1.0.3" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "awscli", specifier = ">=1.46.1" },
+    { name = "coverage" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+docs = [
+    { name = "mkdocstrings-python" },
+    { name = "zensical" },
+]
+lint = [{ name = "ruff" }]
+test = [
+    { name = "coverage" },
+    { name = "pytest" },
+]
+typecheck = [{ name = "ty" }]
 
 [[package]]
 name = "wikitextparser"

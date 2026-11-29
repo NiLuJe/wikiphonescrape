@@ -3,9 +3,6 @@ from collections.abc import Callable
 import importlib
 from pathlib import Path
 
-import mwparserfromhell
-from mwparserfromhell.nodes import Template as MWPHTemplate
-from mwparserfromhell.wikicode import Wikicode as MWPHSection
 import mwxml
 from orderedsets import OrderedSet
 import orjson
@@ -26,16 +23,16 @@ from wikitextparser import Template as WTPTemplate
 
 from .config import INTERIM_DATA_DIR, console, logger, plain_logger
 from .types import EntryMap, EntryMappings, LLAudioRecording, WiktionaryEntry
-from .utils import RE_IPA, expand_variants, json_ser, mwph_value, not_ipa, sanitize_ipa, wtp_value
+from .utils import RE_IPA, expand_variants, json_ser, not_ipa, sanitize_ipa, wtp_value
 
 # Automagic URL for LinguaLibre audio recordings hosted on Commons
 # WIKICOMMONS_LL_URL = "https://commons.wikimedia.org/wiki/Special:FilePath/"
 
 
 class ExtractionContext:
-	def __init__(self, lang: str, parser: str, heuristics: bool) -> None:
+	def __init__(self, lang: str, heuristics: bool) -> None:
 		self.lang = lang
-		self.parser = parser
+		self.parser = "wtp"
 		self.enable_heuristics = heuristics
 
 		try:
@@ -68,10 +65,8 @@ class ExtractionContext:
 			| self.weird_templates
 		)
 		self.wikitext_preprocess: Callable[[str], str] | None = lang_mod.wikitext_preprocess
-		self.mwph_parse_audio_template: Callable[[MWPHTemplate], LLAudioRecording] = lang_mod.mwph_parse_audio_template
 		self.wtp_parse_audio_template: Callable[[WTPTemplate], LLAudioRecording] = lang_mod.wtp_parse_audio_template
 		self.audio_section_name = lang_mod.AUDIO_SECTION_NAME
-		self.mwph_parse_audio_section: Callable[[MWPHSection], list[LLAudioRecording]] = lang_mod.mwph_parse_audio_section
 		self.wtp_parse_audio_section: Callable[[WTPSection], list[LLAudioRecording]] = lang_mod.wtp_parse_audio_section
 		# Slight indirection so this can stay falsy when we have no relevant sections...
 		self.relevant_sections: frozenset[str] = frozenset({section for section in [self.audio_section_name] if section})
@@ -82,62 +77,6 @@ class ExtractionContext:
 			from .utils import IPA_SUBSTITUTIONS
 
 			IPA_SUBSTITUTIONS = IPA_SUBSTITUTIONS.update(str.maketrans({"'": "ˈ", "’": "ˈ"}))
-
-	def mwph_extract(self, text: str, entry: WiktionaryEntry, ipa_fields: EntryMappings) -> None:
-		wikicode = mwparserfromhell.parse(text)
-
-		for template in wikicode.filter_templates():
-			# NOTE: the matches method does a bunch of extra stuff we don't really need,
-			#       and makes generalizing this harder anyway...
-			tpl_name = str(template.name)
-			if tpl_name not in self.relevant_templates:
-				continue
-
-			plain_logger.debug(t"{(' | '.join([f'{param.name}={param.value}' for param in template.params]))}")
-
-			for e in ipa_fields:
-				if tpl_name not in e.template:
-					continue
-
-				logger.debug(t"<red>{tpl_name}</red> -> <green>{e.name.title()}</green>")
-				# Last param is the language code
-				if mwph_value(template.params[-1]) != self.lang:
-					plain_logger.debug(t"Skipping {e.name} transcription not in the target language!")
-					continue
-
-				# May contain multiple variants, keep all of them.
-				# Also deal with wonky parameter ordering by ignoring empty values (e.g., fauteuil).
-				e.field.update(ipa for param in template.params[:-1] if (ipa := sanitize_ipa(mwph_value(param))))
-			if tpl_name in self.weird_templates:
-				logger.log("NOTICE", t"<red>{tpl_name}</red> -> <green>weird</green> template!")
-			elif tpl_name in self.audio_templates:
-				logger.debug(t"<red>{tpl_name}</red> -> <green>Audio</green>")
-				# NOTE: lang is a mandatory parameter... but not necessarily by name -_-"
-				lang = mwph_value(template.get("lang")) if template.has("lang") else mwph_value(template.get("3"))
-				if lang != self.lang:
-					plain_logger.debug("Skipping audio recording not in the target language!")
-					continue
-
-				# Because for some reason the audio param is not mandatory...
-				if not template.has("audio"):
-					plain_logger.debug("Skipping audio with no file!")
-					continue
-
-				# NOTE: The implementation lives in each language module, as it's slightly less clunky this way,
-				#       as the template layouts are not necessarily portable across languages...
-				entry.audio.add(self.mwph_parse_audio_template(template))
-
-		if not self.relevant_sections:
-			# If we don't need to parse by section, return early
-			return
-
-		# Trim the fat by relying on matches here, hopefully that won't backfire...
-		for section in wikicode.get_sections(
-			flat=True, include_headings=True, matches=rf"({'|'.join(self.relevant_sections)})"
-		):
-			# Then check the heading for a specific type of relevant section
-			if self.audio_section_name in str(section.get(0)):
-				entry.audio.update(self.mwph_parse_audio_section(section))
 
 	def wtp_extract(self, text: str, entry: WiktionaryEntry, ipa_fields: EntryMappings) -> None:
 		parsed = wtp.parse(text)
@@ -404,12 +343,7 @@ class ExtractionContext:
 					EntryMap("narrow", self.narrow_templates, entry.narrow_ipa),
 					EntryMap("usual", self.usual_templates, entry.usual_ipa),
 				]
-				# NOTE: No catchall, this will be guarded via typer choices
-				match self.parser:
-					case "mwph":
-						self.mwph_extract(text, entry, ipa_fields)
-					case "wtp":
-						self.wtp_extract(text, entry, ipa_fields)
+				self.wtp_extract(text, entry, ipa_fields)
 				# Run the common filtering pass, if requested
 				if self.enable_heuristics:
 					self.heuristics(entry, ipa_fields)

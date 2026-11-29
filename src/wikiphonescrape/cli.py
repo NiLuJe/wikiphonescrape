@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Console script for wikiphonescrape."""
 
-from typing import Annotated, Literal
+from typing import Annotated
 
 from iso639 import Language, LanguageNotFoundError
 from loguru import logger
@@ -32,12 +32,6 @@ def wiki(
 	lang: Annotated[
 		str, typer.Argument(help="ISO 639 language code of the Wiktionary dump to process", callback=lang_cb)
 	] = "fr",
-	parser: Annotated[
-		Literal["mwph", "wtp"],
-		typer.Option(
-			help="Wikicode parser backend (mwparserfromhell or wikitextparser)", rich_help_panel="Parsing tweaks"
-		),
-	] = "mwph",
 	disable_heuristics: Annotated[
 		bool,
 		typer.Option(
@@ -70,7 +64,7 @@ def wiki(
 	lang = language.part1 or language.part3
 
 	if logging:
-		logfile = REPORTS_DIR / f"{lang}_{parser}{'' if disable_heuristics else '_heuristics'}.log"
+		logfile = REPORTS_DIR / f"{lang}_wtp{'' if disable_heuristics else '_heuristics'}.log"
 		# Make sure we get a fresh log every run
 		logfile.unlink(missing_ok=True)
 		# NOTE: We're not async ourselves, but switching to enqeue *does* make log calls non-blocking.
@@ -81,7 +75,7 @@ def wiki(
 		logger.add(logfile, level="DEBUG" if debug else "INFO", enqueue=True)
 		console.print(f"{'[orange]Debug[/orange] logging' if debug else 'Logging'} to [magenta]{logfile}[/magenta]")
 
-	ctx = ExtractionContext(lang, parser, not disable_heuristics)
+	ctx = ExtractionContext(lang, not disable_heuristics)
 	ctx.walk()
 
 

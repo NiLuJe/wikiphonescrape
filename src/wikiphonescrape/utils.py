@@ -3,7 +3,6 @@ from collections.abc import Mapping
 import unicodedata
 
 from more_itertools import peekable
-from mwparserfromhell.nodes.extras import Parameter as MWPHParameter
 from orderedsets import OrderedSet
 import regex
 from SPARQLWrapper.SmartWrapper import Value
@@ -166,10 +165,6 @@ def json_ser(obj: object):
 
 
 # Abstract out that boilerplate
-def mwph_value(param: MWPHParameter) -> str:
-	return str(param.value).strip()
-
-
 def wtp_value(arg: WTPArgument) -> str:
 	return arg.value.strip()
 

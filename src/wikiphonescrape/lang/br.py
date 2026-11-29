@@ -1,9 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 from enum import StrEnum, auto
 
-from mwparserfromhell.nodes import Template as MWPHTemplate
-from mwparserfromhell.nodes.extras import Parameter as MWPHParameter
-from mwparserfromhell.wikicode import Wikicode as MWPHSection
 from orderedsets import OrderedSet
 import regex
 import wikitextparser as wtp
@@ -15,7 +12,7 @@ from wikitextparser import remove_markup
 
 from ..config import EXTERNAL_DATA_DIR, logger, plain_logger
 from ..types import LLAudioRecording
-from ..utils import mwph_value, sanitize_ipa, wtp_value
+from ..utils import sanitize_ipa, wtp_value
 
 LANG = __name__.split(".")[-1]
 # Used at runtime to detect whether stray apostrophes can be safely assumed to be primary stresses, and not ejectives
@@ -61,19 +58,6 @@ def wikitext_preprocess(text: str) -> str:
 
 
 # Small helper to translate fluencies
-def mwph_fluency(param: MWPHParameter) -> str:
-	# i.e., convert to localized enum, then return the enum's member name instead of the localized version
-	return SpeakerFluency(mwph_value(param)).name.lower()
-
-
-def mwph_parse_audio_template(template: MWPHTemplate) -> LLAudioRecording:
-	raise RuntimeError("This language doesn't parse audio by template")
-
-
-def mwph_parse_audio_section(section: MWPHSection) -> OrderedSet[LLAudioRecording]:
-	raise NotImplementedError("TODO")
-
-
 def wtp_fluency(arg: WTPArgument) -> str:
 	# i.e., convert to localized enum, then return the enum's member name instead of the localized version
 	return SpeakerFluency(wtp_value(arg)).name.lower()
