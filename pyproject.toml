@@ -1,0 +1,130 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wikiphonescrape"
+dynamic = ["version"]
+description = "Extract pronunciation data from language-specific Wiktionary dumps."
+readme = "README.md"
+authors = [
+  {name = "NiLuJe", email = "ninuje@gmail.com"}
+]
+maintainers = [
+  {name = "NiLuJe", email = "ninuje@gmail.com"}
+]
+classifiers = [
+    "Typing :: Typed",
+    "Programming Language :: Python :: 3",
+]
+license = {text = "BSD-3-Clause"}
+dependencies = [
+  "typer",
+  "rich",
+  "mwxml>=0.3.8",
+  "loguru>=0.8.0",
+  "regex>=2026.9.3",
+  "tqdm>=4.70.0",
+  "python-dotenv>=1.2.3",
+  "polars>=1.44.1",
+  "mwparserfromhell>=0.7.2",
+  "wikitextparser>=1.0.3",
+  "orjson>=3.12.0",
+  "wcwidth>=0.8.3",
+  "orderedsets>=2026.1",
+  "panphon",
+  "more-itertools>=11.1.0",
+  "python-iso639>=2026.7.23",
+  "wikiget",
+  "sparqlwrapper>=2.0.0",
+  "librosa>=1.0.1",
+  "psutil>=7.2.2",
+]
+requires-python = ">= 3.14"
+
+[dependency-groups]
+dev = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "typecheck" },
+    "awscli>=1.46.1",
+]
+lint = [
+    "ruff",
+]
+test = [
+    "coverage",
+    "pytest",
+]
+typecheck = [
+    "ty",
+]
+docs = [
+    "zensical",
+    "mkdocstrings-python",
+]
+
+[project.urls]
+bugs = "https://github.com/NiLuJe/wikiphonescrape/issues"
+changelog = "https://github.com/NiLuJe/wikiphonescrape/releases"
+documentation = "https://NiLuJe.github.io/wikiphonescrape/"
+homepage = "https://github.com/NiLuJe/wikiphonescrape"
+
+[project.scripts]
+wikiphonescrape = "wikiphonescrape.cli:app"
+
+[tool.ty]
+# All rules are enabled as "error" by default; no need to specify unless overriding.
+# Example override: relax a rule for the entire project (uncomment if needed).
+# rules.TY015 = "warn"  # For invalid-argument-type, warn instead of error.
+
+[tool.ruff]
+line-length = 122
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+extend-ignore = ["E402", "W191", "E501"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+
+[tool.ruff.format]
+indent-style = "tab"
+
+[tool.coverage.run]
+branch = true
+parallel = true
+source = ["src/", "tests/"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 50
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "if typing.TYPE_CHECKING:",
+    "@overload",
+    "@typing.overload",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
+
+[tool.uv]
+package = true
+default-groups = ["dev"]
+
+[tool.hatch.version]
+path = "src/wikiphonescrape/version.py"
+
+[tool.uv.sources]
+panphon = { git = "https://github.com/dmort27/panphon.git" }
+wikiget = { git = "https://github.com/NiLuJe/wikiget.git" }

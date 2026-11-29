@@ -1,0 +1,25 @@
+diff --git a/loguru/_handler.py b/loguru/_handler.py
+index fd9342a..28a6c40 100644
+--- a/loguru/_handler.py
++++ b/loguru/_handler.py
+@@ -2,6 +2,7 @@ import functools
+ import json
+ import multiprocessing
+ import os
++import queue
+ import threading
+ from contextlib import contextmanager
+ from threading import Thread
+@@ -90,9 +91,9 @@ class Handler:
+ 
+         if self._enqueue:
+             if self._multiprocessing_context is None:
+-                self._queue = multiprocessing.SimpleQueue()
+-                self._confirmation_event = multiprocessing.Event()
+-                self._confirmation_lock = multiprocessing.Lock()
++                self._queue = queue.SimpleQueue()
++                self._confirmation_event = threading.Event()
++                self._confirmation_lock = threading.Lock()
+             else:
+                 self._queue = self._multiprocessing_context.SimpleQueue()
+                 self._confirmation_event = self._multiprocessing_context.Event()
