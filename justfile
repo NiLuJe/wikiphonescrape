@@ -57,9 +57,10 @@ grab_fresh_dumps: (_grab_dump "fr") (_grab_dump "br")
 [group('data')]
 grab_fresh_ll_lists: (_grab_ll_filenames "fra") (_grab_ll_filenames "bre")
 
+# NOTE: There is a known 404 for *one* file in the FRA list, so keep it last the list of deps.
 # Grab the Lingua Libre audio files as listed by grab_fresh_ll_lists
 [group('data')]
-grab_ll_audio: (_grab_ll_recordings "fra") (_grab_ll_recordings "bre")
+grab_ll_audio: (_grab_ll_recordings "bre") (_grab_ll_recordings "fra")
 
 # Type check the project with ty
 [group('lint')]
