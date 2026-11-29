@@ -57,6 +57,10 @@ grab_fresh_dumps: (_grab_dump "fr") (_grab_dump "br")
 [group('data')]
 grab_fresh_ll_lists: (_grab_ll_filenames "fra") (_grab_ll_filenames "bre")
 
+# Grab the Lingua Libre audio files as listed by grab_fresh_ll_lists
+[group('data')]
+grab_ll_audio: (_grab_ll_recordings "fra") (_grab_ll_recordings "bre")
+
 # Type check the project with ty
 [group('lint')]
 type-check:
@@ -303,7 +307,7 @@ resolve_place_ids: data_dirs wd
 	# Merge that back into our speaker DB
 	uv run --python={{ PYTHON_VERSION }} wikiphonescrape resolve-speaker-ents
 
-# Build the final dataset, by merging local LL recordings data into a previous extraction
+# Build the final dataset, by merging local LL recordings data and speaker info into a previous extraction
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('project')]
 _merge_ll_recordings LANG: data_dirs
@@ -344,6 +348,7 @@ pipeline LANG:
 	check_call(f"just _grab_dump {lang_p1}", shell=True)
 	check_call(f"just _grab_ll_filenames {language.part3}", shell=True)
 	check_call(f"just extract {lang_p1}", shell=True)
+	check_call(f"just _grab_ll_recordings {language.part3}", shell=True)
 	check_call("just query_speaker_info", shell=True)
 	check_call("just resolve_place_ids", shell=True)
 	check_call(f"just _merge_ll_recordings {language.part3}", shell=True)
