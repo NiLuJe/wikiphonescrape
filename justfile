@@ -57,7 +57,7 @@ grab_fresh_dumps: (_grab_dump "fr") (_grab_dump "br")
 [group('data')]
 grab_fresh_ll_lists: (_grab_ll_filenames "fra") (_grab_ll_filenames "bre")
 
-# NOTE: There is a known 404 for *one* file in the FRA list, so keep it last the list of deps.
+# NOTE: There is a known 404 for *one* file in the FRA list, so keep it last in the list of deps.
 #       https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Plutonora-treuilles.wav
 # Grab the Lingua Libre audio files as listed by grab_fresh_ll_lists
 [group('data')]
