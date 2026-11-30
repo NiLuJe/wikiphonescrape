@@ -338,7 +338,7 @@ merge_ll_recordings LANG: data_dirs
 [group('project')]
 merge_recordings: (merge_ll_recordings "fra") (merge_ll_recordings "bre")
 
-# Export final dataset for a given language to parquet (ISO 639-3)
+# Export final dataset for a given language (ISO 639-3) to parquet
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('project')]
 dataset LANG:
