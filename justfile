@@ -57,11 +57,9 @@ grab_fresh_dumps: (grab_dump "fr") (grab_dump "br")
 [group('data')]
 grab_fresh_ll_lists: (grab_ll_filenames "fra") (grab_ll_filenames "bre")
 
-# NOTE: There is a known 404 for *one* file in the FRA list, so keep it last in the list of deps.
-#       https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Plutonora-treuilles.wav
 # Grab the Lingua Libre audio files as listed by grab_fresh_ll_lists
 [group('data')]
-grab_ll_audio: (grab_ll_recordings "bre") (grab_ll_recordings "fra")
+grab_ll_audio: (grab_ll_recordings "fra") (grab_ll_recordings "bre")
 
 # Extract transcriptions from local dumps for all supported languages
 [group('project')]
@@ -262,6 +260,9 @@ grab_ll_filenames LANG: data_dirs
 	set -euo pipefail
 	echo "Grabbing latest {{ LANG }} Lingua Libre recording filenames..."
 	wget "https://petscan.toolforge.org/?ores_prob_from=&edits%5Banons%5D=both&sitelinks_no=&language=commons&min_statements=&smaller=&edits%5Bbots%5D=both&cb_labels_yes_l=1&max_identifiers=&edits%5Bflagged%5D=both&templates_no=&min_sitelink_count=&categories=Lingua+Libre+pronunciation-{{ LANG }}&pagepile=&ns%5B6%5D=1&manual_list=&depth=0&max_sitelink_count=&maxlinks=&outlinks_yes=&interface_language=en&max_age=&ores_prediction=any&source_combination=&wpiu=any&file_media_types=&ns%5B0%5D=1&show_soft_redirects=both&cb_labels_no_l=1&talk_page_exists=both&links_to_all=&created_by=&referrer_name=&larger=&templates_yes=&page_image=any&since_rev0=&sortorder=ascending&output_compatability=catscan&search_filter=&max_statements=&project=wikimedia&search_max_results=500&cb_labels_any_l=1&rxp_filter=&format=plain&doit=" -O "data/external/{{ LANG }}-ll-filenames.txt"
+	# NOTE: There is a known 404 for *one* file in the FRA list, so remove it.
+	#       https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Plutonora-treuilles.wav
+	sed -e '/LL-Q150 (fra)-Plutonora-treuilles.wav/d' -i "data/external/{{ LANG }}-ll-filenames.txt"
 
 # NOTE: c.f., https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
 # Grab LL recordings for a given language (ISO 639-3)
