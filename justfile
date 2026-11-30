@@ -63,6 +63,10 @@ grab_fresh_ll_lists: (_grab_ll_filenames "fra") (_grab_ll_filenames "bre")
 [group('data')]
 grab_ll_audio: (_grab_ll_recordings "bre") (_grab_ll_recordings "fra")
 
+# Extract transcriptions from local dumps for all supported languages
+[group('project')]
+extract_all: (extract "fr") (extract "br")
+
 # Type check the project with ty
 [group('lint')]
 type-check:
@@ -325,6 +329,10 @@ merge_recordings: (_merge_ll_recordings "fra") (_merge_ll_recordings "bre")
 [group('project')]
 dataset LANG:
 	uv run --env-file quiet.env --python={{ PYTHON_VERSION }} wikiphonescrape export {{ LANG }} --logging --debug
+
+# Export final dataset for all supported languages
+[group('project')]
+export_all: (dataset "fra") (dataset "bre")
 
 # Run the full pipeline, from scratch, for a given language
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
