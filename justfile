@@ -19,7 +19,7 @@ set script-interpreter := ["bash", "-ue"]
 #       (but, strangely enough, is fine when the patch-level is ommited from the requirement string...).
 GLIBC_VERSION := if os() == "linux" { shell("ldd --version | head -n 1 | awk '{print $NF}'") + ".0" } else { "9.99.99" }
 PYTHON_VERSION := if semver_matches(GLIBC_VERSION, ">=2.39") == "true" { "3.15" } else { "3.14" }
-S3_BUCKET := "tal-m2-wikiphonescrape"
+S3_BUCKET := "tal-m2-mwphone"
 
 # Show available commands
 list:
