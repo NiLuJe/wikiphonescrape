@@ -143,4 +143,4 @@ def decode_dataset_mp(lang: str) -> None:
 	for p in PROCESSED_DATA_DIR.glob(shards_glob):
 		p.unlink()
 
-	logger.success(t"Audio dataset exported to <magenta>{ds_parquet_path}</magenta>")
+	logger.success(t"Decoded audio dataset exported to <magenta>{ds_parquet_path}</magenta>")
