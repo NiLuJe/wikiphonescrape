@@ -283,7 +283,7 @@ query_speaker_info: data_dirs
 # Install wikibase-cli (requires NPM)
 [group('data')]
 wd:
-	npm install wikibase-cli
+	npm install --prefix . wikibase-cli
 
 # Resolve place entities through wikidata queries
 [group('data')]
