@@ -51,17 +51,17 @@ sync_data_up:
 
 # Grab fresh Wiktionary dumps for all supported languages
 [group('data')]
-grab_fresh_dumps: (_grab_dump "fr") (_grab_dump "br")
+grab_fresh_dumps: (grab_dump "fr") (grab_dump "br")
 
 # Grab fresh Lingua Libre recordings lists for all supported languages
 [group('data')]
-grab_fresh_ll_lists: (_grab_ll_filenames "fra") (_grab_ll_filenames "bre")
+grab_fresh_ll_lists: (grab_ll_filenames "fra") (grab_ll_filenames "bre")
 
 # NOTE: There is a known 404 for *one* file in the FRA list, so keep it last in the list of deps.
 #       https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-Plutonora-treuilles.wav
 # Grab the Lingua Libre audio files as listed by grab_fresh_ll_lists
 [group('data')]
-grab_ll_audio: (_grab_ll_recordings "bre") (_grab_ll_recordings "fra")
+grab_ll_audio: (grab_ll_recordings "bre") (grab_ll_recordings "fra")
 
 # Extract transcriptions from local dumps for all supported languages
 [group('project')]
@@ -214,7 +214,7 @@ publish:
 	uv build
 	uv publish
 
-# Run the Wiktionnary extraction pass *quietly* in the recommended production settings for a given language
+# Run the Wiktionnary extraction pass *quietly* in the recommended production settings for a given language (ISO 639-1)
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [default]
 [group('project')]
@@ -222,7 +222,7 @@ extract LANG:
 	@echo "Quietly running the parser for {{ LANG }} with wikitextparser and heuristic filtering"
 	uv run --env-file quiet.env --python={{ PYTHON_VERSION }} wikiphonescrape wiki {{ LANG }} --logging --debug
 
-# Run the parser w/ debug logging in all the possible setting combinations for a given language
+# Run the extraction w/ debug logging in all the possible setting combinations for a given language (ISO 639-1)
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('project')]
 run LANG:
@@ -239,12 +239,12 @@ run LANG:
 data_dirs:
 	mkdir -p data/{external,raw,interim,processed}
 
-# Grab a fresh Wiktionary dump
+# Grab a fresh Wiktionary dump for a given language (ISO 639-1)
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [cache(outputs=f"data/external/{{ LANG }}wiktionary-latest-pages-articles.xml")]
 [group('data')]
 [script]
-_grab_dump LANG: data_dirs
+grab_dump LANG: data_dirs
 	set -euo pipefail
 	echo "Grabbing latest {{ LANG }} Wiktionary dump..."
 	wget https://dumps.wikimedia.org/{{ LANG }}wiktionary/latest/{{ LANG }}wiktionary-latest-pages-articles.xml.bz2 -O - | bzcat > data/external/{{ LANG }}wiktionary-latest-pages-articles.xml
@@ -252,23 +252,23 @@ _grab_dump LANG: data_dirs
 # NOTE: There doesn't appear to be a much better way to do this than via PetScan + WikiGet,
 #       c.f., https://commons.wikimedia.org/wiki/Help:Lingua_Libre/Download_datasets
 
-# Grab a fresh list of Lingua Libre recordings
 # NOTE: Beware, LL uses ISO 639-3, so prefer passing a Set 3 code here!
+# Grab a fresh list of Lingua Libre recordings for a given language (ISO 639-3)
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [cache(outputs=f"data/external/{{ LANG }}-ll-filenames.txt")]
 [group('data')]
 [script]
-_grab_ll_filenames LANG: data_dirs
+grab_ll_filenames LANG: data_dirs
 	set -euo pipefail
 	echo "Grabbing latest {{ LANG }} Lingua Libre recording filenames..."
 	wget "https://petscan.toolforge.org/?ores_prob_from=&edits%5Banons%5D=both&sitelinks_no=&language=commons&min_statements=&smaller=&edits%5Bbots%5D=both&cb_labels_yes_l=1&max_identifiers=&edits%5Bflagged%5D=both&templates_no=&min_sitelink_count=&categories=Lingua+Libre+pronunciation-{{ LANG }}&pagepile=&ns%5B6%5D=1&manual_list=&depth=0&max_sitelink_count=&maxlinks=&outlinks_yes=&interface_language=en&max_age=&ores_prediction=any&source_combination=&wpiu=any&file_media_types=&ns%5B0%5D=1&show_soft_redirects=both&cb_labels_no_l=1&talk_page_exists=both&links_to_all=&created_by=&referrer_name=&larger=&templates_yes=&page_image=any&since_rev0=&sortorder=ascending&output_compatability=catscan&search_filter=&max_statements=&project=wikimedia&search_max_results=500&cb_labels_any_l=1&rxp_filter=&format=plain&doit=" -O "data/external/{{ LANG }}-ll-filenames.txt"
 
-# Grab LL recordings
 # NOTE: c.f., https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
+# Grab LL recordings for a given language (ISO 639-3)
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('data')]
 [script]
-_grab_ll_recordings LANG: data_dirs
+grab_ll_recordings LANG: data_dirs
 	set -euo pipefail
 	echo "Grabbing {{ LANG }} Lingua Libre recordings..."
 	truncate -s 0 "reports/{{ LANG }}-wikiget.log"
@@ -313,18 +313,18 @@ resolve_place_ids: data_dirs wd
 	# Merge that back into our speaker DB
 	uv run --python={{ PYTHON_VERSION }} wikiphonescrape resolve-speaker-ents
 
-# Build the final dataset, by merging local LL recordings data and speaker info into a previous extraction
+# Build the final dataset, by merging local LL recordings data for a given language (ISO 639-3) and speaker info into a previous extraction
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('project')]
-_merge_ll_recordings LANG: data_dirs
+merge_ll_recordings LANG: data_dirs
 	@echo "Merging {{ LANG }} local recordings into final dataset"
 	uv run --env-file quiet.env --python={{ PYTHON_VERSION }} wikiphonescrape merge-recordings {{ LANG }} --logging --debug
 
 # Merge local LL recordings for all supported languages
 [group('project')]
-merge_recordings: (_merge_ll_recordings "fra") (_merge_ll_recordings "bre")
+merge_recordings: (merge_ll_recordings "fra") (merge_ll_recordings "bre")
 
-# Export final dataset for a given language to parquet
+# Export final dataset for a given language to parquet (ISO 639-3)
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('project')]
 dataset LANG:
@@ -334,13 +334,13 @@ dataset LANG:
 [group('project')]
 export_all: (dataset "fra") (dataset "bre")
 
-# Run the full pipeline, from scratch, for a given language
+# Run the full pipeline, from scratch, for a given language (ISO 639-3)
 [arg('LANG', pattern='[[:lower:]]{2,3}')]
 [group('project')]
 [script(".venv/bin/python")]
 pipeline LANG:
-	# NOTE: _grab_dump expects an ISO 639 Set 1 code,
-	#       while _grab_ll_filenames expects a Set 3 one,
+	# NOTE: grab_dump expects an ISO 639 Set 1 code,
+	#       while grab_ll_filenames expects a Set 3 one,
 	#       so do this in Python instead of a simple dependency chain :/.
 	from subprocess import check_call
 
@@ -355,11 +355,14 @@ pipeline LANG:
 	# Not every language has a Set 1 code...
 	lang_p1 = language.part1 or language.part3
 
-	check_call(f"just _grab_dump {lang_p1}", shell=True)
-	check_call(f"just _grab_ll_filenames {language.part3}", shell=True)
+	check_call(f"just grab_dump {lang_p1}", shell=True)
+	check_call(f"just grab_ll_filenames {language.part3}", shell=True)
 	check_call(f"just extract {lang_p1}", shell=True)
-	check_call(f"just _grab_ll_recordings {language.part3}", shell=True)
+	check_call(f"just grab_ll_recordings {language.part3}", shell=True)
+	# NOTE: Ideally, you'd process all the required languages *before* grabbing speaker info,
+	#       as it operates over *all* languages.
+	#       We just wanted to demonstrate the pipeline ordering here.
 	check_call("just query_speaker_info", shell=True)
 	check_call("just resolve_place_ids", shell=True)
-	check_call(f"just _merge_ll_recordings {language.part3}", shell=True)
+	check_call(f"just merge_ll_recordings {language.part3}", shell=True)
 	check_call(f"just dataset {language.part3}", shell=True)
