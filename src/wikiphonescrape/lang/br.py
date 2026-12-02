@@ -19,7 +19,11 @@ LANG = __name__.split(".")[-1]
 HAS_EJECTIVES = False
 
 WIKI_DUMP = EXTERNAL_DATA_DIR / f"{LANG}wiktionary-latest-pages-articles.xml"
-# TODO: Deal with https://br.wiktionary.org/wiki/Patrom:br-taol-GhaB?
+# NOTE: Unlike FR, which prefers every form to have a dedicated page,
+#       BR doesn't; insead, there's a temmplate used to compute the different forms in a table.
+#       Since we care about matching audio to page titles, we shouldn't really have to bother with it,
+#       but it's worth noting nonetheless.
+#       c.f., https://br.wiktionary.org/wiki/Patrom:br-taol-GhaB
 
 # c.f., https://br.wiktionary.org/wiki/Stagadenn:Distagadur
 BROAD_TRANSCRIPTION_TPL = frozenset(
