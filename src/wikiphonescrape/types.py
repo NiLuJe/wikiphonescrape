@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from typing import NamedTuple, Self
@@ -34,7 +35,7 @@ class LLAudioRecording:
 		return hash(self.file)
 
 	@classmethod
-	def from_dict(cls: type[Self], obj: dict) -> Self:
+	def from_dict(cls: type[Self], obj: Mapping) -> Self:
 		"""Reshape after a JSON deser"""
 		return cls(
 			loc=obj["loc"],
@@ -60,7 +61,7 @@ class WiktionaryEntry:
 	audio: OrderedSet[LLAudioRecording] = field(default_factory=OrderedSet)
 
 	@classmethod
-	def from_dict(cls: type[Self], obj: dict) -> Self:
+	def from_dict(cls: type[Self], obj: Mapping) -> Self:
 		"""Reshape after a JSON deser"""
 		return cls(
 			title=obj["title"],
@@ -102,7 +103,7 @@ class LLLanguage:
 	level: LanguageLevel
 
 	@classmethod
-	def from_dict(cls: type[Self], obj: dict) -> Self:
+	def from_dict(cls: type[Self], obj: Mapping) -> Self:
 		"""Reshape after a JSON deser"""
 		return cls(
 			name=obj["name"],
@@ -122,7 +123,7 @@ class LLSpeaker:
 	languages: OrderedSet[LLLanguage]
 
 	@classmethod
-	def from_dict(cls: type[Self], obj: dict) -> Self:
+	def from_dict(cls: type[Self], obj: Mapping) -> Self:
 		"""Reshape after a JSON deser"""
 		return cls(
 			username=obj["username"],
