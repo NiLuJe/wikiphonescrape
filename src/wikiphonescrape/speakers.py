@@ -339,7 +339,8 @@ class SpeakerDB:
 		for name in languages:
 			iso, level = language_levels[name]
 			try:
-				level = LanguageLevel(level.capitalize())
+				# NOTE: The Wiktionary side omits the "level" suffix, match that.
+				level = LanguageLevel(level.split()[0].lower())
 			except ValueError:
 				logger.warning(t"Encountered an unexpected LanguageLevel value: <red>{level}</red>")
 				level = LanguageLevel.UNKNOWN
@@ -609,13 +610,11 @@ class Merge:
 					level = None
 					# Non-fatal
 				else:
-					# TODO: Cast to the proper enum once implemented.
-					#       For now, we fudge ours to match the Wiktionary template format.
+					# Prefer NULL to "unknown", to match the extraction pass
 					if speaker_lang.level is LanguageLevel.UNKNOWN:
 						level = None
 					else:
-						# NOTE: The Wiktionary side omits the "level" suffix, match that.
-						level = str(speaker_lang.level).split()[0].lower()
+						level = speaker_lang.level
 
 				audio = LLAudioRecording(speaker.place, None, level, recording.utterance, recording.filename)
 				entry.audio.add(audio)

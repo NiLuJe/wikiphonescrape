@@ -7,7 +7,7 @@ from wikitextparser import Section as WTPSection
 from wikitextparser import Template as WTPTemplate
 
 from ..config import EXTERNAL_DATA_DIR
-from ..types import LLAudioRecording
+from ..types import LanguageLevel, LLAudioRecording
 from ..utils import sanitize_ipa, wtp_safe_value, wtp_value
 
 # FR: https://fr.wiktionary.org/wiki/Annexe:Prononciation/fran%C3%A7ais
@@ -48,6 +48,7 @@ AUDIO_TRANSCRIPTION_TPL = frozenset(
 AUDIO_SECTION_NAME = ""
 
 
+# NOTE: keys here should match our LanguageLevel enum, as that's what we rely on for i18n
 class SpeakerFluency(StrEnum):
 	BEGINNER = "débutant"
 	AVERAGE = "moyen"
@@ -80,7 +81,9 @@ def wtp_parse_audio_template(template: WTPTemplate) -> LLAudioRecording:
 	ipa = ipa or None
 
 	level = template.get_arg(AUDIO_LEVEL_PARAM) or template.get_arg("4")
+	# NOTE: By convention, on this specific wiki, a missing level argument is taken to mean "native"
 	level = wtp_fluency(level) if level else "native"
+	level = LanguageLevel(level)
 
 	utterance = wtp_safe_value(template.get_arg(AUDIO_UTTERANCE_PARAM))
 

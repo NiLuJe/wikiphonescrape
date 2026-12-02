@@ -9,6 +9,15 @@ from orderedsets import OrderedSet
 type InvalidIPACodepoints = dict[int, str]
 
 
+# NOTE: Appears to be a custom scale, not https://commons.wikimedia.org/wiki/Commons:Babel
+class LanguageLevel(StrEnum):
+	BEGINNER = "beginner"
+	AVERAGE = "average"
+	GOOD = "good"
+	NATIVE = "native"
+	UNKNOWN = auto()
+
+
 # c.f., https://fr.wiktionary.org/wiki/Mod%C3%A8le:%C3%A9couter#Param%C3%A8tres
 #       (This should *hopefully* be mostly portable to other languages...)
 @dataclass
@@ -17,14 +26,23 @@ class LLAudioRecording:
 
 	loc: str | None = None
 	ipa: str | None = None
-	# TODO: This seems fairly standardized: {None, beginner, average, good, native}; box it in an enum.
-	#       Ideally, unify w/ our LanguageLevel below (and fudge the format at LL intake instead of at merge time).
-	level: str | None = None
+	level: LanguageLevel | None = None
 	utterance: str | None = None
 	file: str | None = None
 
 	def __hash__(self) -> int:
 		return hash(self.file)
+
+	@classmethod
+	def from_dict(cls: type[Self], obj: dict) -> Self:
+		"""Reshape after a JSON deser"""
+		return cls(
+			loc=obj["loc"],
+			ipa=obj["ipa"],
+			level=LanguageLevel(obj["level"]) if obj["level"] is not None else None,
+			utterance=obj["utterance"],
+			file=obj["file"],
+		)
 
 
 @dataclass
@@ -49,7 +67,7 @@ class WiktionaryEntry:
 			broad_ipa=OrderedSet(obj["broad_ipa"]),
 			narrow_ipa=OrderedSet(obj["narrow_ipa"]),
 			usual_ipa=OrderedSet(obj["usual_ipa"]),
-			audio=OrderedSet(LLAudioRecording(**recording) for recording in obj["audio"]),
+			audio=OrderedSet(LLAudioRecording.from_dict(recording) for recording in obj["audio"]),
 		)
 
 
@@ -72,16 +90,6 @@ class Gender(StrEnum):
 	INTERSEX = "Intersex"
 	TRANS_MALE = "Transgender Male"
 	TRANS_FEMALE = "Transgender Female"
-	UNKNOWN = auto()
-
-
-# NOTE: Appears to be a custom scale, not https://commons.wikimedia.org/wiki/Commons:Babel
-# NOTE: Capitalized
-class LanguageLevel(StrEnum):
-	BEGINNER = "Beginner"
-	AVERAGE = "Average level"
-	GOOD = "Good level"
-	NATIVE = "Native"
 	UNKNOWN = auto()
 
 
