@@ -6,8 +6,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from iso639 import Language, LanguageNotFoundError
+import meteorjson as orjson
 from orderedsets import OrderedSet
-import orjson
 import polars as pl
 import regex
 from rich.live import Live

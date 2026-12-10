@@ -4,9 +4,9 @@ from itertools import batched
 import multiprocessing as mp
 
 import librosa
+import meteorjson as orjson
 from more_itertools import ilen
 import numpy as np
-import orjson
 import polars as pl
 import rich.progress
 

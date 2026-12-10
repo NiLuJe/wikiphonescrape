@@ -3,9 +3,9 @@ from collections.abc import Callable
 import importlib
 from pathlib import Path
 
+import meteorjson as orjson
 import mwxml
 from orderedsets import OrderedSet
-import orjson
 from rich.progress import (
 	BarColumn,
 	DownloadColumn,
